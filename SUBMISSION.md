@@ -10,7 +10,7 @@
 
 **GitHub repo:** https://github.com/Devinricho22/reactive-sentinel
 
-**Demo video:** PENDING-UPLOAD
+**Demo video:** https://www.youtube.com/watch?v=-UIbSlIMmg8
 
 ## Description
 
