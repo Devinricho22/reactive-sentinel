@@ -1,0 +1,77 @@
+================================================================
+ Reactive Sentinel — LOCAL SIMULATION TRANSCRIPT
+ Network: Hardhat local (chain 31337) standing in for Sepolia + Lasna
+ Time: 2026-12-02T23:34:05.495Z
+ NOTE: live testnet deployment was blocked at the funding gate —
+ the only scriptable no-account Sepolia faucet (pk910 PoW) requires a
+ human captcha token to start a session; all other faucets require
+ accounts/logins. This transcript therefore drives the identical
+ contracts and flow locally. See README "Deployment status".
+================================================================
+
+Deployer / RVM owner: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+Mock callback proxy:  0x70997970C51812dc3A010C7d01b50e0d17dc79C8
+
+SentinelVault deployed:  0x5FbDB2315678afecb367f032d93F642f64180aa3 (tx 0x87c2ae269f389061bf1382431116f6cfbd32cfe87a7bcb53a28a1ac4b4000743)
+SentinelGuard deployed:  0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 (tx 0xf6c2d06a12e61a326dcb55e31483e7cc109889fd99dd8d710a3e6f9ac11fc789)
+  guard funded with 0.05 ETH (callback-proxy fee float)
+Vault.setGuard(guard) done (tx 0x7872741f378c539a5b4f54bed2f056ec4e6d5c63313ac1b353b1378177808bab)
+
+MockSystemContract runtime etched to system address 0x0000000000000000000000000000000000fffFfF
+
+SentinelReactive (network copy) deployed: 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9 (tx 0x879adcbf4f0164d23111a529d54dee22819e8a42cd5af0aca147332b170cd5a1)
+  [PASS] system contract recorded exactly 1 subscription — count=1
+  [PASS] subscription origin chain = Sepolia (11155111) — got 11155111
+  [PASS] subscription contract = vault
+  [PASS] subscription topic_0 = Activity topic
+  [PASS] subscription subscriber = reactive contract
+
+SentinelReactive (ReactVM copy) deployed: 0x5FC8d32690cc91D4c39d9d3abcBD16989F875707 (tx 0x167784fa66d85e1b1e0be9cbcbb53df25f4cee179b683df6b235f2490054d680)
+  (deployed with no system contract present -> vm == true -> react() enabled)
+
+--- Step 1: deposit 1.0 ETH into the vault ---
+  vault.deposit tx 0x69840d9307474cab1865cb8a4736bdd93349d7eea36188ce3c47f904f172d6ab (block 7)
+  agent.react(deposit log) tx 0x07f1fc2aaee3ec9afcf8bece0f11747c3c04127de54120a87cff3d7779507721
+  [PASS] agent counted the deposit event
+  [PASS] no alert for a deposit
+
+--- Step 2: small withdrawal 0.05 ETH (expect score 5, NO alert) ---
+  vault.withdraw tx 0xad84dbcb23d18b2d23e6458c89334ccc06ed0119db01190e357ad752ec17f6e2 (block 9)
+  agent.react(withdraw log) tx 0x8940fb156ad1c8b0f4e5a59c8a090624817b6b2408fd3f3f992252e1f09f1ddc
+  [PASS] Scored event emitted
+  score = 5, alert = false
+  [PASS] score == 5 (0.05 / 1.00 drained) — got 5
+  [PASS] alert == false
+  [PASS] alertsSent still 0
+  [PASS] vault NOT paused
+
+--- Step 3: large withdrawal 0.6 ETH (expect score 63 + 15 velocity = 78, ALERT) ---
+  vault.withdraw tx 0xc459bfc1b3601e09cfb04001911106280cbc886106a96aaa36c0f70d7170f8ac (block 11)
+  agent.react(withdraw log) tx 0xe690b6a48c463b3eebf7d1547fda9c25a1744bea96bcd15abc2ed158c0989562
+  score = 78, alert = true
+  [PASS] score == 78 (63 size + 15 velocity) — got 78
+  [PASS] alert == true
+  [PASS] Callback event emitted by the agent
+  [PASS] alertsSent == 1
+
+--- Step 4: network delivers the callback to SentinelGuard on Sepolia ---
+  callback target=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 gas_limit=1000000
+  [PASS] callback target = guard
+  proxy -> guard.alert(...) tx 0xc7055caa984a655b1131ea5c5bff7f013626fef3c4160531ddb646e173f4abce (block 13)
+  [PASS] alert recorded on guard
+  stored alert: actor=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 amount=0.6 ETH score=78 ts=1796254453
+  [PASS] alert actor = withdrawer
+  [PASS] alert amount = 0.6 ETH
+  [PASS] alert score = 78
+  [PASS] VAULT PAUSED by the callback
+
+--- Step 5: paused vault rejects further withdrawals ---
+  [PASS] withdraw while paused reverts
+
+--- Step 6: callback proxy collects its fee via IPayer.pay() ---
+  guard.pay(0.01 ETH) tx 0x23425fec4f8786b5af52814d4912ec3db58b9dde85b8c80211280bff0ea330b1
+  [PASS] proxy balance increased by the fee (minus its own gas)
+
+================================================================
+ RESULT: ALL CHECKS PASSED — full loop verified locally.
+================================================================

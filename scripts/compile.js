@@ -39,7 +39,7 @@ function main() {
     if (e.severity === 'warning') console.warn('WARN:', e.message.slice(0, 160));
   }
   fs.mkdirSync(path.join(ROOT, 'artifacts'), { recursive: true });
-  const wanted = ['SentinelVault', 'SentinelGuard', 'SentinelReactive'];
+  const wanted = ['SentinelVault', 'SentinelGuard', 'SentinelReactive', 'MockSystemContract'];
   for (const src of Object.values(out.contracts)) {
     for (const [name, c] of Object.entries(src)) {
       if (wanted.includes(name)) {

@@ -15,5 +15,8 @@
   "dependencies": {
     "ethers": "^6.17.0",
     "solc": "^0.8.26"
+  },
+  "devDependencies": {
+    "hardhat": "^2.22.19"
   }
 }
