@@ -42,8 +42,8 @@ mocked callback proxy, full loop driven locally, complete transcript saved to
 `demo/transcript.txt`; README/SUBMISSION state the status honestly.
 
 ## Deliverables
-- [ ] Contracts compile (solc via npm)
-- [ ] Deployments + loop verification (or fallback transcript)
-- [ ] Demo video `demo/reactive-sentinel-demo.mp4` (≤ 3 min)
-- [ ] Public GitHub repo `reactive-sentinel`
-- [ ] `SUBMISSION.md` with all DoraHacks fields
+- [x] Contracts compile (solc via npm)
+- [x] Fallback: local end-to-end simulation, 24/24 checks PASS, transcript saved (live deployment blocked at faucet funding gate — captcha)
+- [x] Demo video `demo/reactive-sentinel-demo.mp4` (≤ 3 min)
+- [x] Public GitHub repo `reactive-sentinel`
+- [x] `SUBMISSION.md` with all DoraHacks fields (video link = PENDING-UPLOAD for parent)
